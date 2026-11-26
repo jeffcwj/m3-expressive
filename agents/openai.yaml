@@ -1,0 +1,4 @@
+interface:
+  display_name: "Material 3 Expressive"
+  short_description: "Material 3 Expressive 官方设计规范、Token、组件边界、响应式布局与 Compose 1.5 落地指南"
+  default_prompt: "按 Material 3 Expressive 规范设计或重构当前界面：色调分层不用阴影、10 级圆角与按压形变、30 档字阶、物理弹簧动效、组件使用边界与响应式安全区。"

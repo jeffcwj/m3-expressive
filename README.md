@@ -1,0 +1,27 @@
+# m3-expressive
+
+Material 3 Expressive 通用设计与实现规范技能，覆盖官方设计原则、Token、组件选型边界、响应式五档布局与 Jetpack Compose Material3 1.5+ 实操避坑。
+
+## 内容结构
+
+- `SKILL.md`：核心原则、色彩/圆角/字阶/动效/安全区速查、15 类组件使用边界、五档响应式断点与五问、高频反模式与交付核查清单。
+- `references/tokens-and-components.md`：完整 10 级圆角、30 档字阶（15 Baseline + 15 Emphasized）、状态层/Elevation/间距、Compose 弹簧与 Web CSS `cubic-bezier` 曲线及 15 类组件精确 dp 规格。
+- `references/compose-m3-expressive.md`：基于 `material3:1.5.0-beta01+` 真实 API 核验的 Jetpack Compose 落地指南（`MaterialExpressiveTheme`、`MaterialShapes` 35 形状、`ButtonDefaults.shapes()`、分段列表、`AnimatedContent` 防闪断与 1.5 迁移坑点）。
+- `agents/openai.yaml`：技能展示元数据。
+
+## 怎么用
+
+安装后在对话中直接提及「按 M3 Expressive / M3 Exp」或手动调用 `/m3-expressive` 即可生效；修改界面文案时推荐配合 `ui-copy` 一起使用。
+
+## 安装与换机迁移
+
+- Windows（PowerShell）：
+  ```powershell
+  git clone https://github.com/jeffcwj/m3-expressive.git "$HOME\.agents\skills\m3-expressive"
+  New-Item -ItemType Junction -Path "$HOME\.claude\skills\m3-expressive" -Target "$HOME\.agents\skills\m3-expressive"
+  ```
+- macOS / Linux：
+  ```bash
+  git clone https://github.com/jeffcwj/m3-expressive.git ~/.agents/skills/m3-expressive
+  ln -s ~/.agents/skills/m3-expressive ~/.claude/skills/m3-expressive
+  ```
