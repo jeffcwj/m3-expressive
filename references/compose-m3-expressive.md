@@ -47,7 +47,33 @@ FilledIconButton(
 ) { /* ... */ }
 ```
 
-### 2.2 核心 Expressive 原生组件速查
+### 2.2 图标按钮、二态切态与 Tooltip（深浅色/收藏/工具栏范式）
+通用二态开关（深浅色切换、收藏、静音、列表/网格切换）优先使用 `IconToggleButton` / `FilledTonalIconToggleButton`（带 `IconButtonDefaults.toggleableShapes()`），未选显示 `Icons.Outlined.*`、选中切 `Icons.Filled.*`，并配 `TooltipBox` + `PlainTooltip`（长按/悬停提示动作）：
+
+```kotlin
+TooltipBox(
+    positionProvider = TooltipDefaults.rememberTooltipPositionProvider(),
+    tooltip = { PlainTooltip { Text(label) } },
+    state = rememberTooltipState(),
+) {
+    FilledTonalIconToggleButton(
+        checked = darkMode,
+        onCheckedChange = onToggleDarkMode,
+        shapes = IconButtonDefaults.toggleableShapes(),
+    ) {
+        Icon(
+            imageVector = if (darkMode) Icons.Filled.DarkMode else Icons.Outlined.LightMode,
+            contentDescription = label, // 纯图标按钮必须写明动作；图文共存时则传 null
+        )
+    }
+}
+```
+
+- **尺寸与 Vibrant 色阶**：`IconButtonDefaults` 提供 `extraSmallContainerSize` / `smallContainerSize` / `mediumContainerSize` / `largeContainerSize` / `extraLargeContainerSize`（支持 Narrow / Default / Wide）与 `iconButtonVibrantColors()` / `iconToggleButtonVibrantColors()`。
+- **RTL 镜像图标**：返回、前进、发送、列表、新窗口打开等方向类图标，一律从 `Icons.AutoMirrored.Outlined.*` / `Icons.AutoMirrored.Filled.*` 引入，不再使用已废弃的非镜像版本。
+- **按钮内图文共存**：Leading Icon 尺寸取 `18.dp`（默认按钮）或 `20–24.dp`（中大按钮），间距 `6–8.dp`，图标 `contentDescription = null`（由按钮文字承担语义）。
+
+### 2.3 核心 Expressive 原生组件速查
 
 | 设计组件 | Compose Material3 1.5 API | 关键要点 |
 | --- | --- | --- |
@@ -116,8 +142,8 @@ AnimatedContent(
 - 操作栏只放主操作（`Button`）与最多一个弱取消/跳过（`TextButton`）；如果有「浏览器打开 / 复制链接 / 进入单机」等辅助操作，用 `OutlinedButton` 或 `FilledTonalButton` 放进弹窗正文底部，避免 `dismissButton = { Row { ... } }` 在窄屏下换行撞车。
 
 ### 4.4 一级页共享底栏 vs 二级页自动隐藏
-- 像音乐软件迷你播放条这类一级主页共享底栏，用 `Column { Box(Modifier.weight(1f)) { MainNav(...) }; AnimatedVisibility(...) { MiniBar(...) } }` 独立停靠在内容区下方、主导航栏上方——列表末项、FAB 与底部广告天然排在上方，零遮挡、无需给每个子页面手算 `bottomPadding`。
-- 进入任意二级页/详情页/全屏工具时隐藏共享底栏；在平板双栏模式下同步根据子页状态控制显隐。
+- 像音乐软件迷你播放条这类一级主页共享底栏，优先用 `Box` 悬浮叠放在 `MainNav` 底部（卡片外侧保持透明、透出背后滚动列表），用 `onSizeChanged` 实测悬浮条高度并通过 `CompositionLocal` 下发给各一级页，各页滚动容器内部底部与底部 FAB 自动加上该高度——既做到透明悬浮，又保证滑到底部最后一项完整露出零遮挡。
+- 进入任意二级页/详情页/全屏工具时隐藏共享底栏（注入高度归 `0.dp`）；在平板双栏模式下同步根据子页状态控制显隐。
 
 ### 4.5 Material3 1.5 常见迁移坑
 - `MenuAnchorType` 已重命名为 `ExposedDropdownMenuAnchorType`。
