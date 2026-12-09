@@ -1,6 +1,6 @@
 ---
 name: m3-expressive
-description: Material 3 Expressive 设计与实现规范（通用 Android / Jetpack Compose Material3 1.5+ / Web 原型）。在用户提及 M3 Expressive、M3 Exp、Material 3 Expressive，或需要按 Material 3 Expressive 设计、重做、美化、响应式适配、审查页面、组件、动效与主题层级时使用。
+description: Material 3 Expressive 设计与实现规范（通用 Android / Jetpack Compose Material3 1.5+ / Web 原型）。在用户提及 M3 Expressive、M3 Exp、Material 3 Expressive，或需要按 Material 3 Expressive 设计、重做、美化、手机横屏/平板双栏响应式适配、审查页面、弹窗/弹层、组件、动效与主题层级时使用。
 ---
 
 # Material 3 Expressive 设计与落地指南
@@ -63,19 +63,20 @@ M3 Expressive 是 Material 3 的演进（不是 M4，不替代 M3）。直接基
 | 提示与角标 | `PlainTooltip`（图标说明）/ `RichTooltip`（标题+说明+操作）；`Badge`（Small 圆点 / Large 计数） | 悬停/长按纯图标按钮必配 PlainTooltip；Badge 贴在图标或导航项右上角 |
 | 弹窗与弹层 | Basic Dialog（28dp 圆角） / Modal BottomSheet（顶 28dp + `32×4` 拖手） | **一次只做一件事**；Dialog 底部操作栏最多放主+次两个按钮（备用链接/辅助操作收进正文区或 BottomSheet）；普通轻反馈用 Banner / Snackbar |
 
-## 三、响应式五档断点与自适应五问
+## 三、响应式五档断点、手机横屏分治与自适应五问
 
-按**当前窗口宽度**（`WindowSizeClass` / `BoxWithConstraints`）适配，不按机型硬编码：
+按**当前窗口宽度**（`WindowSizeClass` / `BoxWithConstraints`）适配，同时必须把**手机矮横屏**（`smallestScreenWidthDp < 600` 且横屏，如 `890×400dp`）与**平板**（`smallestScreenWidthDp >= 600`）严格分治：平板竖横一律保持标准尺寸，仅手机矮横屏启用紧凑缩放与矮屏排版。
 
-| 断点 | 窗口宽度 | 常见形态 | Pane 数 | 主导航 | 内容宽约束 |
+| 断点 / 形态 | 窗口尺寸特征 | 常见形态 | Pane 数 | 主导航 | 内容宽与密度策略 |
 | --- | --- | --- | --- | --- | --- |
-| Compact | `<600dp` | 手机竖屏、折叠屏合盖 | 1 | Bottom Bar | 满宽（左右 16dp） |
-| Medium | `600–839dp` | 平板竖屏、折叠屏展开 | 1（推荐）或 2 | Collapsed Rail（80dp） | 列表/卡片可双列 |
-| Expanded | `840–1199dp` | 平板横屏、手机横屏、桌面 | 2（推荐） | Rail（96dp） | 详情/表单设 `widthIn(max = 720.dp)` |
-| Large | `1200–1599dp` | 大桌面 | 2 | Rail / Expanded Rail | 主内容 `max = 1200–1440dp` |
-| Extra-large | `≥1600dp` | 超宽屏 | 2–3 | Expanded Rail | 禁止单列拉满整屏 |
+| Compact | 宽 `<600dp` | 手机竖屏、折叠屏合盖 | 1 | Bottom Bar | 满宽（左右 `16dp`），标准尺寸 |
+| **手机矮横屏** | `sw < 600dp` 且横屏（高常 `<480dp`） | 手机横屏 | 2（推荐） | 紧凑 Rail（`64–68dp`） | 启用自适应字号倍率 + 紧凑顶栏（`42–44dp`）/内嵌搜索/紧凑弹层 |
+| Medium | 宽 `600–839dp`（`sw ≥ 600`） | 平板竖屏、折叠屏展开 | 1（推荐）或 2 | Collapsed Rail（`80dp`） | 保持标准尺寸；列表/卡片可双列 |
+| Expanded | 宽 `840–1199dp`（`sw ≥ 600`） | 平板横屏、小桌面 | 2（推荐） | Rail（`96dp`）/ Expanded Rail | 保持标准尺寸；详情/表单设 `widthIn(max = 720.dp)` |
+| Large | 宽 `1200–1599dp` | 大桌面 | 2 | Rail / Expanded Rail | 主内容 `max = 1200–1440dp` |
+| Extra-large | 宽 `≥1600dp` | 超宽屏 | 2–3 | Expanded Rail | 禁止单列拉满整屏 |
 
-每次做宽屏或横屏适配，按顺序检查五问：**Reveal**（多出的空间展示什么辅助信息）、**Divide**（是否拆为 List-Detail 双栏）、**Resize**（限制单行最大阅读宽度）、**Reposition**（居中或对齐辅助栏）、**Swap**（底栏换 Rail、紧凑弹窗换内联面板）。横屏/分屏矮窗口（高度 `<520dp`）同步收紧纵向间距与 Hero 尺寸防裁切。
+每次做宽屏或横屏适配，按顺序检查五问：**Reveal**（多出的空间展示什么辅助信息）、**Divide**（是否拆为 List-Detail 双栏；预览类工具左纯预览、右参数列表）、**Resize**（限制单行最大阅读宽度）、**Reposition**（居中或对齐辅助栏，宽屏工具页搜索框优先内嵌顶栏）、**Swap**（底栏换 Rail、紧凑弹窗换内联面板；顶栏动作显隐按可用宽度 `wide` 决定，绝不按 `compact` 反向隐藏）。
 
 ## 四、高频反模式（设计、实现与评审必拦）
 
@@ -87,16 +88,20 @@ M3 Expressive 是 Material 3 的演进（不是 M4，不替代 M3）。直接基
 6. **纯文字硬代通用图标 / Emoji 充图标**：把深浅色切换、刷新、搜索、收藏、视图切换做成干巴巴的纯字按钮（如「深色」「浅色」），或拿 🌙 / ☀️ / ⚙️ 当图标；应改用 Material Symbols 图标按钮（配 `PlainTooltip`）或图标 + 短文字。
 7. **文字区滥用抽象形状**：把 `Cookie`、`SoftBurst` 或 `48dp` 圆角直接套在多行正文、表单或列表卡上。
 8. **伪 M3 样式**：沿用 M2 阴影叠卡片、App Bar 塞满文字钮或多个主色钮、固定亮色背景、硬编码底部 `dp` 代替安全区、无视 `1.3× / 2.0×` 字体缩放。
+9. **手机横屏与平板混用 / 顶栏按 `compact` 反向收起**：把手机矮横屏当平板放大或把紧凑态污染到平板，或用 `if (!compact)` 控制顶栏按钮导致竖屏按钮反比横屏多（正确：以 `smallestScreenWidthDp < 600 && isLandscape` 隔离手机紧凑态，顶栏动作显隐按可用宽度 `wide` 分层）。
+10. **弹窗与 BottomSheet 丢失 `LocalDensity` 缩放**：在 Compose 独立窗口里直接放 `Dialog` / `ModalBottomSheet` 导致全局字号与手机横屏缩放被系统重置，弹窗文字与控件突兀偏大（正确：进入窗口前捕获宿主 `LocalDensity` 并在内容外层重新注入，手机矮横屏同步按 `~0.86x` 收紧控件并补偿 `fontScale`）。
+11. **原地切换误加回弹缩放导致抖动**：设置详情或状态卡片原地切换内容时叠 `scaleIn(0.985f)` + 弹簧回弹，看起来像原地抖动（正确：原地替换内容使用无回弹淡入淡出 `tween`）。
 
 ## 五、按需查阅的详细参考
 
 - **完整数值 Token、图标系统、组件精确 dp 规格与 Web CSS 动效曲线**：需要查 10 级圆角全表、30 档字阶、Material Symbols 四大可变轴与图文选型矩阵、状态层/Elevation/间距、全部组件精确尺寸，或做 HTML/CSS 原型时，读 [`references/tokens-and-components.md`](references/tokens-and-components.md)。
 - **Jetpack Compose Material3 1.5+ 实操 API 与避坑**：在 Android Compose 项目中写 M3 Expressive 代码（`MaterialExpressiveTheme`、`MaterialShapes` 35 形状、`ButtonDefaults.shapes()`、`IconToggleButton` 与 `PlainTooltip`、`Icons.AutoMirrored`、`ContainedLoadingIndicator`、`LinearWavyProgressIndicator`、`SplitButtonLayout`、`ButtonGroupDefaults`、分段列表模式、图标缩放与 1.5 破坏性变更）时，读 [`references/compose-m3-expressive.md`](references/compose-m3-expressive.md)。
+- **手机矮横屏与平板双栏规范、Overlay Density 缩放与避坑**：做手机横屏紧凑适配、平板 List-Detail 双栏、预览工具左预览右控制、宽屏顶栏内嵌搜索、原地切换防抖动，或修复 `Dialog` / `ModalBottomSheet` 横屏字号/尺寸偏大时，读 [`references/phone-landscape-and-tablet.md`](references/phone-landscape-and-tablet.md)。
 
 ## 六、交付前核查
 
-- [ ] **视觉层级**：每屏主操作 3 秒内可识别；卡片层级靠 surface container 色调区分而非阴影；页面标题不超过 `Title Large`（启动页 Hero 除外）；无文字密集容器套用抽象 shape；嵌套圆角满足 `inner = outer - padding`。
+- [ ] **视觉层级**：每屏主操作 3 秒内可识别；卡片层级靠 surface container 色调区分而非阴影；页面标题不超过 `Title Large`（启动页 Hero 除外）；无文字密集容器套用抽象 shape；嵌套圆角满足 `inner = outer - padding`；分组标题与上下卡片保留呼吸留白。
 - [ ] **图标与文字搭配**：通用快捷操作与二态开关优先用 Material Symbols 图标（或图标 + 短文字）而非纯文字/Emoji；同一区域图标风格一致、选中态切 Filled、方向类图标走 `AutoMirrored`；纯图标配 `contentDescription` 与 `PlainTooltip`，图文共存时图标设 `contentDescription = null`。
-- [ ] **控件与导航**：按钮主次分明且启用按压形变；单行短动词无异常折行与贴边；App Bar 不超过 1–2 个动作且至多 1 个高亮；`FloatingToolbar` 不与 `NavigationBar` 同屏；短等待用 `LoadingIndicator`、明确进度用波浪进度条配真实数值；弹窗操作栏不拥挤。
-- [ ] **响应式与安全区**：Compact / Medium / Expanded 布局合理，宽屏设最大宽度不拉伸成巨型手机页，矮屏/横屏无裁切；状态栏、刘海、导航条、IME 安全区无遮挡且不重复消费。
-- [ ] **动效与无障碍**：空间动效走 spatial、颜色/透明度走 effects；浅色/深色/动态色对比度达标；触控目标 ≥48×48dp；`1.3× / 2.0×` 字体与 Reduced Motion 下信息与操作均完整。
+- [ ] **控件与导航**：按钮主次分明且启用按压形变；单行短动词无异常折行与贴边；App Bar 动作按可用宽度分层（宽屏可内嵌搜索并展开高频动作，窄竖屏克制收入菜单）；`FloatingToolbar` 不与 `NavigationBar` 同屏；短等待用 `LoadingIndicator`、明确进度用波浪进度条配真实数值；弹窗操作栏不拥挤。
+- [ ] **响应式、手机横屏与独立窗口**：手机竖屏 / 手机矮横屏 / 平板三态隔离互不污染；双栏首帧非空时不闪空态，预览类工具左纯预览右选项；`Dialog` / `ModalBottomSheet` 均还原宿主 `LocalDensity` 且在手机横屏比例协调；状态栏、刘海/挖孔、导航条、IME 安全区无遮挡且不重复消费。
+- [ ] **动效与无障碍**：空间位移走 spatial、颜色/透明度与原地内容切换走无回弹 effects/`tween`；浅色/深色/动态色对比度达标且无重复动态取色项；触控目标 ≥48×48dp（紧凑横屏图标热区合理外扩）；`1.3× / 2.0×` 字体与 Reduced Motion 下信息与操作均完整。

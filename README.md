@@ -7,6 +7,7 @@ Material 3 Expressive 通用设计与实现规范技能，覆盖官方设计原�
 - `SKILL.md`：核心原则、色彩/圆角/字阶/图标与图文搭配/动效/安全区速查、组件使用边界、五档响应式断点与五问、高频反模式与交付核查清单。
 - `references/tokens-and-components.md`：完整 10 级圆角、30 档字阶（15 Baseline + 15 Emphasized）、Material Symbols 四大可变轴与图文选型矩阵、状态层/Elevation/间距、Compose 弹簧与 Web CSS `cubic-bezier` 曲线及全量组件精确 dp 规格。
 - `references/compose-m3-expressive.md`：基于 `material3:1.5.0-beta01+` 真实 API 核验的 Jetpack Compose 落地指南（`MaterialExpressiveTheme`、`MaterialShapes` 35 形状、`ButtonDefaults.shapes()`、`IconToggleButton` 与 `PlainTooltip`、`Icons.AutoMirrored`、分段列表、透明悬浮底条、`AnimatedContent` 防闪断与 1.5 迁移坑点）。
+- `references/phone-landscape-and-tablet.md`：手机矮横屏与平板双栏自适应规范（三形态严格分治、手机横屏紧凑尺度与自适应字号、宽屏顶栏内嵌搜索与按宽度分层、预览类左图右控双栏、原地切换防抖动，以及 Compose `Dialog`/`ModalBottomSheet` 独立窗口 `LocalDensity` 重置修复模板）。
 - `agents/openai.yaml`：技能展示元数据。
 
 ## 怎么用
